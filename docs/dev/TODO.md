@@ -76,6 +76,11 @@ variable_colors: {
 - [ ] **Nevermore vent policy in firmware**: Propose an intake-sensor-driven vent servo policy (temperature + VOC, like the existing `fan_policy`) to [nevermore-controller](https://github.com/SanaaHamel/nevermore-controller)
   - The chamber target would need a new characteristic/config command; until then `nevermore.cfg` keeps the policy in a `delayed_gcode`
   - Refactor `nevermore-klipperscreen-addon` to use the new policy once implemented in a fork of `nevermore-controller`.
+- [ ] **Nevermore panel in Mainsail** (after the vent policy is in firmware): Propose a dedicated dashboard panel to [mainsail-crew/mainsail](https://github.com/mainsail-crew/mainsail), shown when `printer.nevermore` exists
+  - Mainsail has no plugin system; the AFC, Happy Hare and LED-effects panels are all Mainsail source (`src/components/panels/AfcPanel.vue`, #2231), each keyed on a Klipper object's `get_status()`
+  - Needs vent position and policy state in `nevermore`'s `get_status()` — upstream will not read `_NEVERMORE_VARS`
+  - PRs from authors not in `.github/VOUCHED.td` are auto-closed: open an issue or ask on Discord first
+  - Fallback without Mainsail changes: a dummy `[output_pin nevermore_vent]` slider plus a `nevermore_vent_auto` toggle in Miscellaneous, routed through a `SET_PIN` wrapper (maintainers' suggestion in #484)
 
 ### Infrastructure
 
