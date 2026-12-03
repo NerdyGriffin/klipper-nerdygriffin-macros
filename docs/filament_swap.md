@@ -14,11 +14,13 @@ KlipperScreen, Mainsail and Fluidd.
 2. The material is chosen, the filament is loaded and the old material is purged. How depends on
    whether AFC is installed.
 
+A prompt asks which material was inserted. Each button sets that material's temperature;
+**Custom temp** offers a grid of temperatures instead.
+
 ### Without AFC
 
-1. A prompt asks which material was inserted. Each button sets that material's temperature;
-   **Custom temp** offers a grid of temperatures instead. **Skip** ends the swap and leaves the
-   printer as it is.
+1. The buttons come from `variable_materials`. **Skip** ends the swap and leaves the printer as
+   it is.
 2. `_AUTO_LOAD_FILAMENT` waits for the chosen temperature and feeds the filament to the nozzle. It
    does not matter whether the filament reaches the toolhead sensor before or after you choose.
 3. `PURGE_FILAMENT` runs at that temperature straight after the load. It ends by cooling the
@@ -27,17 +29,19 @@ KlipperScreen, Mainsail and Fluidd.
 
 ### With AFC
 
-1. There is no material prompt. Set the lane's material in the AFC panel as usual; AFC's own
-   auto-load heats to that material's temperature and loads.
-2. When the lane reports `Tooled`, a prompt offers a purge at the lane's temperature, for example
-   "Purge ABS at 260 °C?". The temperature is the lane's `extruder_temp` if set, otherwise its
-   material looked up in AFC's `default_material_temps`, otherwise AFC's `default` entry.
-3. **Purge** runs `PURGE_FILAMENT` at that temperature and offers **Purge more**; **Done** ends
-   the swap.
+1. The buttons come from AFC's `default_material_temps`. The choice is written to the toolhead's
+   lane with `SET_MATERIAL` and `AFC_SET_SPOOL_TEMP`, so AFC's own auto-load heats to it. This
+   works while the lane is empty, which the AFC panel does not allow for a standalone toolhead
+   lane.
+2. AFC loads the filament. When the lane reports `Tooled`, the choice is written to the lane
+   again, because AFC resets a lane's material when it loads.
+3. A prompt offers a purge at that temperature, for example "Purge ABS at 260 °C?". **Purge**
+   runs `PURGE_FILAMENT` and offers **Purge more**; **Done** ends the swap.
 
-The purge is a button here rather than automatic because the lane may still carry the previous
-spool's material. If the prompt shows the wrong one, press **Done**, correct the lane, and run
-`PURGE_FILAMENT` yourself.
+If AFC finishes loading before you choose, the material prompt stays up and the purge prompt
+follows your choice. **Skip** declines the material only: the purge is still offered after the
+load, at the temperature AFC resolves for the lane (its `default` entry if the lane has no
+material).
 
 Every purge uses the new material's temperature. When going from a hot material to one that must
 not see that temperature (ABS to TPU, say), run a cleaning filament through first and declare it
@@ -69,16 +73,19 @@ variable_timeout: 600  # Seconds to wait for the material choice and the load
   still homing takes effect when the homing finishes.
 - Closing a prompt with its window button does not end the swap; it simply times out. Use **Skip**
   or **Done**.
-- With AFC, the swap waits for `Tooled` for `timeout` seconds after the insert and then gives up
-  silently.
+- With AFC, the swap waits for `Tooled` for `timeout` seconds after the insert, then closes the
+  prompt and gives up.
 
 ## Macros
 
 - `_FILAMENT_SWAP_VARS` — Settings and state
-- `_FILAMENT_SWAP_START` — Called by `_FILAMENT_INSERT_PREPARE`; shows the material prompt, or
-  with AFC starts watching the lane
+- `_FILAMENT_SWAP_START` — Called by `_FILAMENT_INSERT_PREPARE`; shows the material prompt and,
+  with AFC, starts watching the lane
 - `_FILAMENT_SWAP_PROMPT` / `_FILAMENT_SWAP_PROMPT_TEMP` — Material and temperature prompts
-- `_FILAMENT_SWAP_SELECT TEMP=<n>` — Applies the choice; loads filament already at the toolhead
+- `_FILAMENT_SWAP_SELECT [MATERIAL=<name>] TEMP=<n>` — Applies the choice; without AFC also loads
+  filament already at the toolhead
+- `_FILAMENT_SWAP_SKIP` — Declines the material prompt
+- `_FILAMENT_SWAP_AFC_APPLY` — Writes the choice to the AFC lane
 - `_FILAMENT_SWAP_WATCH` (delayed G-code) — Polls the AFC lane until it is `Tooled`
 - `_FILAMENT_SWAP_LOADED` — Called by `_AUTO_LOAD_FILAMENT` after the feed; starts the purge
 - `_FILAMENT_SWAP_PROMPT_PURGE` / `_FILAMENT_SWAP_PURGE TEMP=<n>` — Purge prompt and purge

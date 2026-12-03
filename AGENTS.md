@@ -44,8 +44,9 @@ exceptions), and stage files by explicit path rather than `git add -A`.
   - `_FILAMENT_INSERT_PREPARE` (upstream-sensor `insert_gcode`): home, purge-park and preheat when no print is active, then `_FILAMENT_SWAP_START`.
     Never call `_FILAMENT_OPERATION_INIT` without `_FILAMENT_OPERATION_CLEANUP`; it leaves the runout sensor disabled.
 - `macros/filament_swap.cfg`: prompt-driven manual swap (`action:prompt`, KlipperScreen first). No AFC: material prompt →
-  `_AUTO_LOAD_FILAMENT` waits for the temperature → automatic `PURGE_FILAMENT`. AFC: no material prompt (lane material comes
-  from the AFC panel); `_FILAMENT_SWAP_WATCH` polls the lane for `Tooled`, then offers a purge at the lane's temperature.
+  `_AUTO_LOAD_FILAMENT` waits for the temperature → automatic `PURGE_FILAMENT`. AFC: same prompt built from `default_material_temps`,
+  written to the lane with `SET_MATERIAL` / `AFC_SET_SPOOL_TEMP`; `_FILAMENT_SWAP_WATCH` polls the lane for `Tooled`, re-applies the
+  choice (AFC resets `material` in `set_loaded`), then offers a purge.
   - Prompt buttons are G-code and queue behind a running macro, so nothing in this flow may block on `M109` before a prompt.
   - AFC's `need_purge` is not in the lane status and only acts on the next `T<n>`; do not build on it.
 - `macros/client.cfg`: Pause/Resume/Cancel hooks for Mainsail/Fluidd with optional AFC handling; `[delayed_gcode NOZZLE_STANDBY_COOLDOWN]` prolonged-pause hotend standby (armed by `_AFTER_PAUSE` only during a print, cancelled by `_BEFORE_RESUME`/`_BEFORE_CANCEL`); an idle-time PAUSE is cleared instead.
