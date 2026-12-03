@@ -35,7 +35,9 @@ A prompt asks which material was inserted. Each button sets that material's temp
    lane.
 2. AFC loads the filament. AFC reports the lane as `Tooled` when its push to the nozzle starts,
    not when it ends, so the flow waits for the computed duration of that push plus
-   `variable_settle` seconds, and for the extruder stepper to be disabled again. G-code extrusion
+   `variable_settle` seconds, then for the extruder stepper to be disabled again and for the
+   `tool_end` sensor (if there is one) to see the filament. If `tool_end` stays clear for 10
+   more seconds, the swap ends with an error instead of offering a purge. G-code extrusion
    during the push would collide with it. The choice is then written to the lane again, because
    AFC resets a lane's material when it loads.
 3. A prompt offers a purge at that temperature, for example "Purge ABS at 260 °C?". **Purge**
