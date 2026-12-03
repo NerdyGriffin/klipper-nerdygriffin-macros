@@ -41,8 +41,13 @@ exceptions), and stage files by explicit path rather than `git add -A`.
 - `macros/status_macros.cfg`: `STATUS_*` / `RESET_STATUS` LED states; zone config in `_LED_VARS`; `_SET_LEDS_BY_NAME` helper; `notify_bed_cooled`/`notify_bed_heated` delayed_gcodes.
 - `macros/filament_sensors.cfg`: BTT SFS V2.0 `[filament_switch_sensor switch_sensor]` (reports; insert runs `_FILAMENT_INSERT_PREPARE`) + `[filament_motion_sensor encoder_sensor]` (`_PAUSE_IF_PRINTING` on a jam, i.e. only while the switch still sees filament); no `switch_pin`, each printer sets both in its overrides file.
 - `macros/filament_management.cfg`: LOAD/UNLOAD/PURGE with AFC auto-detect and safe parking; `_AUTO_LOAD_FILAMENT` (toolhead-sensor `insert_gcode`), `_PAUSE_IF_PRINTING` (sensor `runout_gcode`), `ENABLE_`/`DISABLE_ENCODER_SENSOR` delayed_gcodes.
-  - `_FILAMENT_INSERT_PREPARE` (upstream-sensor `insert_gcode`): home, purge-park and preheat when idle and cold.
+  - `_FILAMENT_INSERT_PREPARE` (upstream-sensor `insert_gcode`): home, purge-park and preheat when no print is active, then `_FILAMENT_SWAP_START`.
     Never call `_FILAMENT_OPERATION_INIT` without `_FILAMENT_OPERATION_CLEANUP`; it leaves the runout sensor disabled.
+- `macros/filament_swap.cfg`: prompt-driven manual swap (`action:prompt`, KlipperScreen first). No AFC: material prompt →
+  `_AUTO_LOAD_FILAMENT` waits for the temperature → automatic `PURGE_FILAMENT`. AFC: no material prompt (lane material comes
+  from the AFC panel); `_FILAMENT_SWAP_WATCH` polls the lane for `Tooled`, then offers a purge at the lane's temperature.
+  - Prompt buttons are G-code and queue behind a running macro, so nothing in this flow may block on `M109` before a prompt.
+  - AFC's `need_purge` is not in the lane status and only acts on the next `T<n>`; do not build on it.
 - `macros/client.cfg`: Pause/Resume/Cancel hooks for Mainsail/Fluidd with optional AFC handling; `[delayed_gcode NOZZLE_STANDBY_COOLDOWN]` prolonged-pause hotend standby (armed by `_AFTER_PAUSE` only during a print, cancelled by `_BEFORE_RESUME`/`_BEFORE_CANCEL`); an idle-time PAUSE is cleared instead.
 - `macros/heat_soak.cfg`: Chamber preheat via bed+hotend assist, sensor auto-detect, optional LED animations.
 - `macros/homing.cfg`: Sensorless and conditional homing helpers with edge clearance and current management.

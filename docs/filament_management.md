@@ -60,8 +60,9 @@ insert_gcode:
 When the extruder is at or above `min_extrude_temp` it feeds `load_distance` at
 `load_speed` with the toolhead acceleration temporarily capped to `load_accel`, then
 confirms against `end_sensor` if that sensor exists. The defaults match AFC's standalone
-auto-load. When the extruder is cold it only posts a message. It does nothing while a
-print is running, or when AFC is installed. Klipper itself only fires `insert_gcode`
+auto-load. When the extruder is cold it only posts a message, unless a
+[filament swap](filament_swap.md) is in progress: then it waits for the chosen temperature,
+feeds, and starts the purge. It does nothing while a print is running, or when AFC is installed. Klipper itself only fires `insert_gcode`
 while the printer is idle or paused.
 
 ```ini
@@ -84,17 +85,23 @@ insert_gcode:
     _FILAMENT_INSERT_PREPARE
 ```
 
-It acts only when no print is running or paused, the extruder target is `0` and the extruder is
-below `min_extrude_temp`. It then homes if needed (a printer with its motors off runs a full
-`G28`), parks at the purge position, and heats to `min_extrude_temp + 5` and waits. The hotend
-stays at that temperature until you change it or the idle timeout turns it off.
+With [filament_swap.cfg](filament_swap.md) included, it acts whenever no print is running or
+paused and the toolhead sensor (`_CLIENT_VARIABLE.runout_sensor`) sees no filament. It homes if
+needed (a printer with its motors off runs a full `G28`), moves to the purge position, sets the
+hotend to `min_extrude_temp + 5` if it is off, and hands over to the swap flow without waiting
+for the temperature.
+
+Without `filament_swap.cfg` it acts only when the hotend is also off and below
+`min_extrude_temp`, waits for the temperature, and leaves the hotend there until you change it
+or the idle timeout turns it off.
 
 Klipper suppresses `insert_gcode` while other G-code is running, so filament that reaches the
-toolhead sensor during the homing or the heat-up wait would not trigger `_AUTO_LOAD_FILAMENT`
-on its own. `_FILAMENT_INSERT_PREPARE` therefore ends by checking the sensor named in
-`_CLIENT_VARIABLE.runout_sensor` and runs the auto-load itself if filament is already there.
-`_AUTO_LOAD_FILAMENT` ignores a second trigger within 15 seconds of a load, so the two paths
-cannot feed twice. With AFC installed the check is skipped; AFC's own auto-load is unaffected.
+toolhead sensor during the homing or a heat-up wait would not trigger `_AUTO_LOAD_FILAMENT` on
+its own. `_FILAMENT_INSERT_CATCH_UP` covers this: it checks the sensor named in
+`_CLIENT_VARIABLE.runout_sensor` and runs the auto-load itself if filament is already there. It
+is called after the wait, or by the swap flow when the material is chosen. `_AUTO_LOAD_FILAMENT`
+ignores a second trigger within 15 seconds of a load, so the two paths cannot feed twice. With
+AFC installed the check is skipped; AFC's own auto-load is unaffected.
 
 ### Parking positions
 
@@ -146,8 +153,10 @@ These macros are called automatically and should not be invoked directly:
 
 - `_AUTO_LOAD_FILAMENT` — Feeds inserted filament to the nozzle when the extruder is hot; intended for a toolhead sensor's `insert_gcode`
 - `_AUTO_LOAD_FILAMENT_CHECK` — Reads the end sensor after the feed finishes and reports success or failure
-- `_FILAMENT_INSERT_PREPARE` — Homes, parks at the purge position and preheats when the printer is idle and cold; intended for an upstream sensor's `insert_gcode`
-- `_FILAMENT_INSERT_CATCH_UP` — Runs `_AUTO_LOAD_FILAMENT` if filament reached the toolhead sensor while `_FILAMENT_INSERT_PREPARE` was running
+- `_AUTO_LOAD_FILAMENT_FEED` — The feed move itself, so it can follow a temperature wait
+- `_AUTO_LOAD_FILAMENT_MARK` — Restarts the 15-second debounce window
+- `_FILAMENT_INSERT_PREPARE` — Homes, parks at the purge position and preheats when no print is active; intended for an upstream sensor's `insert_gcode`
+- `_FILAMENT_INSERT_CATCH_UP` — Runs `_AUTO_LOAD_FILAMENT` if filament is already at the toolhead sensor
 
 ### Delayed G-code Macros
 

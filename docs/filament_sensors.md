@@ -5,8 +5,9 @@ The `filament_sensors.cfg` file defines the two sensors of a
 
 - `[filament_switch_sensor switch_sensor]` — the filament-presence microswitch. On runout it only
   reports (`M117` plus `RESET_STATUS`) and never pauses. On insert it calls
-  `_FILAMENT_INSERT_PREPARE`, which homes, parks at the purge position and preheats when the
-  printer is idle and cold, so the toolhead is ready by the time the filament reaches it
+  `_FILAMENT_INSERT_PREPARE`, which homes, parks at the purge position and preheats when no
+  print is active, so the toolhead is ready by the time the filament reaches it, and then starts
+  the assisted swap if [filament_swap.cfg](filament_swap.md) is included
   (see [filament_management.md](filament_management.md#prepare-on-insert)).
 - `[filament_motion_sensor encoder_sensor]` — the encoder wheel, for flow and clog detection.
   When it stops seeing motion it pauses via `_PAUSE_IF_PRINTING`, but only while `switch_sensor`
