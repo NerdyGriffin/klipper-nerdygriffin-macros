@@ -33,8 +33,11 @@ A prompt asks which material was inserted. Each button sets that material's temp
    lane with `SET_MATERIAL` and `AFC_SET_SPOOL_TEMP`, so AFC's own auto-load heats to it. This
    works while the lane is empty, which the AFC panel does not allow for a standalone toolhead
    lane.
-2. AFC loads the filament. When the lane reports `Tooled`, the choice is written to the lane
-   again, because AFC resets a lane's material when it loads.
+2. AFC loads the filament. AFC reports the lane as `Tooled` when its push to the nozzle starts,
+   not when it ends, so the flow waits for the computed duration of that push plus
+   `variable_settle` seconds, and for the extruder stepper to be disabled again. G-code extrusion
+   during the push would collide with it. The choice is then written to the lane again, because
+   AFC resets a lane's material when it loads.
 3. A prompt offers a purge at that temperature, for example "Purge ABS at 260 °C?". **Purge**
    runs `PURGE_FILAMENT` and offers **Purge more**; **Done** ends the swap.
 
@@ -62,6 +65,7 @@ Override the material buttons, the custom temperature grid or the timeout in you
 variable_materials: {'PLA': 220, 'PETG': 255, 'ABS': 260, 'ASA': 260, 'TPU': 220}
 variable_custom_temps: [190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300]
 variable_timeout: 600  # Seconds to wait for the material choice and the load
+variable_settle: 2     # Seconds added to the computed duration of AFC's load push
 ```
 
 `variable_materials` is only used without AFC. With AFC, add materials to

@@ -48,6 +48,8 @@ exceptions), and stage files by explicit path rather than `git add -A`.
   written to the lane with `SET_MATERIAL` / `AFC_SET_SPOOL_TEMP`; `_FILAMENT_SWAP_WATCH` polls the lane for `Tooled`, re-applies the
   choice (AFC resets `material` in `set_loaded`), then offers a purge.
   - Prompt buttons are G-code and queue behind a running macro, so nothing in this flow may block on `M109` before a prompt.
+  - AFC sets the lane to `Tooled` when its async push *starts*; extruding by G-code before it ends shuts Klipper down
+    (stepcompress). The watcher waits out the computed push time + `settle`, then for the extruder stepper to be disabled.
   - AFC's `need_purge` is not in the lane status and only acts on the next `T<n>`; do not build on it.
 - `macros/client.cfg`: Pause/Resume/Cancel hooks for Mainsail/Fluidd with optional AFC handling; `[delayed_gcode NOZZLE_STANDBY_COOLDOWN]` prolonged-pause hotend standby (armed by `_AFTER_PAUSE` only during a print, cancelled by `_BEFORE_RESUME`/`_BEFORE_CANCEL`); an idle-time PAUSE is cleared instead.
 - `macros/heat_soak.cfg`: Chamber preheat via bed+hotend assist, sensor auto-detect, optional LED animations.
