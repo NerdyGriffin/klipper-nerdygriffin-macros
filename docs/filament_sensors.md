@@ -3,8 +3,11 @@
 The `filament_sensors.cfg` file defines the two sensors of a
 [BTT SFS V2.0](https://github.com/bigtreetech/smart-filament-detection-module):
 
-- `[filament_switch_sensor switch_sensor]` — the filament-presence microswitch. It only reports
-  (`M117` plus `RESET_STATUS`) and never pauses.
+- `[filament_switch_sensor switch_sensor]` — the filament-presence microswitch. On runout it only
+  reports (`M117` plus `RESET_STATUS`) and never pauses. On insert it calls
+  `_FILAMENT_INSERT_PREPARE`, which homes, parks at the purge position and preheats when the
+  printer is idle and cold, so the toolhead is ready by the time the filament reaches it
+  (see [filament_management.md](filament_management.md#prepare-on-insert)).
 - `[filament_motion_sensor encoder_sensor]` — the encoder wheel, for flow and clog detection.
   When it stops seeing motion it pauses via `_PAUSE_IF_PRINTING`, but only while `switch_sensor`
   still sees filament (a jam). If the switch is clear, the spool tail has left the unit, so it
@@ -38,5 +41,5 @@ Any other option (e.g. `detection_length`, default `20`) can be overridden the s
 
 ## Dependencies
 
-- `filament_management.cfg` — `_PAUSE_IF_PRINTING`
+- `filament_management.cfg` — `_PAUSE_IF_PRINTING`, `_FILAMENT_INSERT_PREPARE`
 - `status_macros.cfg` — `RESET_STATUS`

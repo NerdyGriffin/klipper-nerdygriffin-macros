@@ -72,6 +72,30 @@ variable_load_accel: 5          # mm/s^2 (default: 5)
 variable_end_sensor: "filament_switch_sensor extruder_tool_end"  # "" to skip confirmation
 ```
 
+### Prepare on insert
+
+`_FILAMENT_INSERT_PREPARE` gets the toolhead ready while you are still feeding filament towards
+it. Call it from the `insert_gcode` of a sensor upstream of the toolhead
+([filament_sensors.cfg](filament_sensors.md) already does):
+
+```ini
+[filament_switch_sensor switch_sensor]
+insert_gcode:
+    _FILAMENT_INSERT_PREPARE
+```
+
+It acts only when no print is running or paused, the extruder target is `0` and the extruder is
+below `min_extrude_temp`. It then homes if needed (a printer with its motors off runs a full
+`G28`), parks at the purge position, and heats to `min_extrude_temp + 5` and waits. The hotend
+stays at that temperature until you change it or the idle timeout turns it off.
+
+Klipper suppresses `insert_gcode` while other G-code is running, so filament that reaches the
+toolhead sensor during the homing or the heat-up wait would not trigger `_AUTO_LOAD_FILAMENT`
+on its own. `_FILAMENT_INSERT_PREPARE` therefore ends by checking the sensor named in
+`_CLIENT_VARIABLE.runout_sensor` and runs the auto-load itself if filament is already there.
+`_AUTO_LOAD_FILAMENT` ignores a second trigger within 15 seconds of a load, so the two paths
+cannot feed twice. With AFC installed the check is skipped; AFC's own auto-load is unaffected.
+
 ### Parking positions
 
 Park position priority (highest to lowest):
@@ -122,6 +146,8 @@ These macros are called automatically and should not be invoked directly:
 
 - `_AUTO_LOAD_FILAMENT` — Feeds inserted filament to the nozzle when the extruder is hot; intended for a toolhead sensor's `insert_gcode`
 - `_AUTO_LOAD_FILAMENT_CHECK` — Reads the end sensor after the feed finishes and reports success or failure
+- `_FILAMENT_INSERT_PREPARE` — Homes, parks at the purge position and preheats when the printer is idle and cold; intended for an upstream sensor's `insert_gcode`
+- `_FILAMENT_INSERT_CATCH_UP` — Runs `_AUTO_LOAD_FILAMENT` if filament reached the toolhead sensor while `_FILAMENT_INSERT_PREPARE` was running
 
 ### Delayed G-code Macros
 
