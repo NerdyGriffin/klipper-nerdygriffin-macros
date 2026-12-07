@@ -64,10 +64,10 @@ Override the material buttons, the custom temperature grid or the timeout in you
 
 ```ini
 [gcode_macro _FILAMENT_SWAP_VARS]
-variable_materials: {'PLA': 220, 'PETG': 255, 'ABS': 260, 'ASA': 260, 'TPU': 220}
+variable_materials: {'PLA': 220, 'PETG': 255, 'ABS': 260, 'ASA': 260, 'TPU': 230}
 variable_custom_temps: [190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300]
 variable_timeout: 600  # Seconds to wait for the material choice and the load
-variable_settle: 2     # Seconds added to the computed duration of AFC's load push
+variable_settle: 1     # Seconds added to the computed duration of AFC's load push
 ```
 
 `variable_materials` is only used without AFC. With AFC, add materials to
