@@ -101,6 +101,14 @@ Controlled by `variable_final_bed_temp` (default `0`):
 
 Reset to `0` automatically after each print so it does not carry over.
 
+When `final_bed_temp` is `0` and AFC is installed, the temperature is taken from the material on the active extruder's AFC lane, looked up in `variable_material_final_bed_temps` (default `{'TPU': 90}`).
+Keys match case-insensitively as substrings, so `TPU` also matches `TPU 95A`. A non-zero `final_bed_temp` (set from the slicer or console) takes precedence. Override the map per printer:
+
+```ini
+[gcode_macro PRINT_END]
+variable_material_final_bed_temps: {'TPU': 90, 'PETG': 70}
+```
+
 ### Delayed actions
 
 After print end, two delayed gcodes are armed:
