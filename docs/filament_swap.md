@@ -60,13 +60,14 @@ as the hot material.
 
 Without this include, `_FILAMENT_INSERT_PREPARE` only homes, parks and preheats a cold printer.
 
-Override the material buttons, the custom temperature grid or the timeout in your overrides file:
+Override the material buttons, the custom temperature grid or the timeouts in your overrides file:
 
 ```ini
 [gcode_macro _FILAMENT_SWAP_VARS]
 variable_materials: {'PLA': 220, 'PETG': 255, 'ABS': 260, 'ASA': 260, 'TPU': 230}
 variable_custom_temps: [190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300]
 variable_timeout: 600  # Seconds to wait for the material choice and the load
+variable_prompt_timeout: 1800 # Seconds before an unanswered prompt closes and the swap ends; 0 = never
 variable_settle: 1     # Seconds added to the computed duration of AFC's load push
 ```
 
@@ -79,6 +80,9 @@ variable_settle: 1     # Seconds added to the computed duration of AFC's load pu
   still homing takes effect when the homing finishes.
 - Closing a prompt with its window button does not end the swap; it simply times out. Use **Skip**
   or **Done**.
+- A prompt left unanswered for `prompt_timeout` seconds (30 minutes) closes and the swap ends. The
+  countdown restarts each time a prompt is shown. The hotend is left as it is; `[idle_timeout]`
+  turns it off.
 - With AFC, the swap waits for `Tooled` for `timeout` seconds after the insert, then closes the
   prompt and gives up.
 
@@ -96,6 +100,9 @@ variable_settle: 1     # Seconds added to the computed duration of AFC's load pu
 - `_FILAMENT_SWAP_LOADED` — Called by `_AUTO_LOAD_FILAMENT` after the feed; starts the purge
 - `_FILAMENT_SWAP_PROMPT_PURGE` / `_FILAMENT_SWAP_PURGE TEMP=<n>` — Purge prompt and purge
 - `_FILAMENT_SWAP_END` — Closes the prompt and ends the swap
+- `_FILAMENT_SWAP_PROMPT_ARM` — Restarts the prompt countdown; called after every prompt
+- `_FILAMENT_SWAP_PROMPT_TIMEOUT` (delayed G-code) / `_FILAMENT_SWAP_EXPIRE` — End the swap when
+  the countdown runs out
 
 ## Dependencies
 
