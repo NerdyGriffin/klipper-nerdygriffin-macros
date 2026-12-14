@@ -4,7 +4,8 @@
 #
 # Each ~/.claude/projects/<slug>/memory directory gets a detached git dir at
 # $MEMORY_SYNC_DIR/<slug>.git. The script commits local changes, then fetches
-# and merges the peer's repo over SSH. Nobody pushes: the peer merges us on its
+# and merges the peer's repo over SSH. A project that only the peer has memory
+# for gets its directory created here first. Nobody pushes: the peer merges us on its
 # own run, so both hosts converge within two cycles. MEMORY.md merges by line
 # union; any other conflicting file resolves in the peer's favour, with the local
 # version kept in history.
@@ -162,12 +163,30 @@ sync_one() {
   commit_local "$gitdir" "$memdir"
 }
 
+# Create the memory directory for every project the peer has memory for but
+# this host does not, so the loop in do_sync bootstraps it from the peer.
+adopt_peer_projects() {
+  local slugs slug memdir
+  # shellcheck disable=SC2029  # the sync dir path is meant to expand locally
+  slugs=$(ssh "${SSH_OPTS[@]}" "$PEER_SSH" "for d in $(printf '%q' "$PEER_MEMORY_SYNC_DIR")/*.git; do
+      git --git-dir=\"\$d\" rev-parse -q --verify main >/dev/null 2>&1 && basename \"\$d\" .git
+    done" 2>/dev/null) || return 0
+  while IFS= read -r slug; do
+    [[ "$slug" =~ ^[A-Za-z0-9._-]+$ ]] || continue
+    memdir="$CLAUDE_DIR/projects/$slug/memory"
+    [[ -d "$memdir" ]] && continue
+    mkdir -p "$memdir"
+    log "created $memdir for a project only the peer had"
+  done <<<"$slugs"
+}
+
 do_sync() {
   exec 9>"$MEMORY_SYNC_DIR/.lock"
   if ! flock -n 9; then
     log "another sync is running; exiting"
     exit 0
   fi
+  adopt_peer_projects
   local found=0 memdir
   for memdir in "$CLAUDE_DIR"/projects/*/memory; do
     [[ -d "$memdir" ]] || continue

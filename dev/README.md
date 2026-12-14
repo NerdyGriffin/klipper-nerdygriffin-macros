@@ -127,6 +127,8 @@ How it works:
 - Every run commits local changes, then fetches and merges the peer's repo over SSH
   (`ssh://$PEER_SSH/...`). Nobody pushes; the peer merges on its own run, so both hosts converge
   within two cycles. An unreachable peer is logged and skipped.
+- A project that has memory only on the peer gets its memory directory created here at the start of
+  the run and is then bootstrapped from the peer, so a new project needs no manual step.
 - `MEMORY.md` merges by line union, so index lines added on both hosts both survive. Any other file
   edited on both hosts between runs resolves in the peer's favour; the local version stays in git
   history (`git --git-dir ~/.claude/memory-sync/<slug>.git log -p -- <file>` recovers it).
