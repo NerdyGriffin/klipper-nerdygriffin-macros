@@ -54,9 +54,9 @@ Without AFC, the material chosen in the swap is remembered, and `UNLOAD_FILAMENT
 Unload with the hotend set lower than that material needs opens a prompt instead of unloading:
 
 - **Unload at 260°C** — reheat to the remembered material's temperature, then unload.
-- **Other material** — the material prompt, with **Custom temp**; the choice replaces the
-  remembered one.
 - **Keep 175°C** — unload at the current target, but never below `min_extrude_temp + 5`.
+- **Change material** — the material prompt, with **Custom temp**; the choice replaces the
+  remembered one.
 - **Cancel** — do nothing.
 
 No prompt appears, and the unload starts at once, when the target is already at or above the
