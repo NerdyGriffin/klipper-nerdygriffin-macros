@@ -7,12 +7,17 @@ The filament management macros provide hardware-agnostic loading, unloading, and
 ```gcode
 LOAD_FILAMENT           # Load filament into hotend
 UNLOAD_FILAMENT         # Unload filament from hotend
+UNLOAD_FILAMENT TEMP=260 # Unload at this temperature, without asking
 PURGE_FILAMENT          # Purge a small amount of filament
 ```
 
 > **Note**:
 >
 > Temperature is automatically determined from `printer.extruder.target`. Set target temperature via your frontend (Mainsail/Fluidd) or KlipperScreen before calling these macros.
+>
+> `UNLOAD_FILAMENT` also takes `TEMP=<n>`. Without it, and with [filament_swap.cfg](filament_swap.md)
+> included on a printer without AFC, it asks for the temperature when the hotend is set lower than
+> the loaded material needs. It restores the part cooling fan to its previous speed when it is done.
 
 ## Configuration
 

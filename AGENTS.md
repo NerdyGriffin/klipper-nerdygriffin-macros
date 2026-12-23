@@ -51,6 +51,9 @@ exceptions), and stage files by explicit path rather than `git add -A`.
   - AFC sets the lane to `Tooled` when its async push *starts*; extruding by G-code before it ends shuts Klipper down
     (stepcompress). The watcher waits out the computed push time + `settle`, then for the extruder stepper to be disabled and `tool_end` to trigger.
   - AFC's `need_purge` is not in the lane status and only acts on the next `T<n>`; do not build on it.
+  - No AFC: the choice stays in `_FILAMENT_SWAP_VARS.temp`/`material` after the swap. `UNLOAD_FILAMENT` without `TEMP=`
+    calls `_FILAMENT_UNLOAD_PROMPT` (stage 4), whose buttons run `UNLOAD_FILAMENT TEMP=<n>`. A sensor clearing fires no
+    G-code while idle, so the choice is forgotten lazily (`_FILAMENT_SWAP_FORGET`), not from a `runout_gcode`.
 - `macros/client.cfg`: Pause/Resume/Cancel hooks for Mainsail/Fluidd with optional AFC handling; `[delayed_gcode NOZZLE_STANDBY_COOLDOWN]` prolonged-pause hotend standby (armed by `_AFTER_PAUSE` only during a print, cancelled by `_BEFORE_RESUME`/`_BEFORE_CANCEL`); an idle-time PAUSE is cleared instead.
 - `macros/heat_soak.cfg`: Chamber preheat via bed+hotend assist, sensor auto-detect, optional LED animations.
 - `macros/homing.cfg`: Sensorless and conditional homing helpers with edge clearance and current management.

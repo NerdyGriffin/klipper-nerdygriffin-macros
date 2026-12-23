@@ -48,6 +48,32 @@ follows your choice. **Skip** declines the material only: the purge is still off
 load, at the temperature AFC resolves for the lane (its `default` entry if the lane has no
 material).
 
+## Unloading
+
+Without AFC, the material chosen in the swap is remembered, and `UNLOAD_FILAMENT` uses it. Pressing
+Unload with the hotend set lower than that material needs opens a prompt instead of unloading:
+
+- **Unload at 260°C** — reheat to the remembered material's temperature, then unload.
+- **Other material** — the material prompt, with **Custom temp**; the choice replaces the
+  remembered one.
+- **Keep 175°C** — unload at the current target, but never below `min_extrude_temp + 5`.
+- **Cancel** — do nothing.
+
+No prompt appears, and the unload starts at once, when the target is already at or above the
+remembered temperature, when nothing is remembered but a target above `min_extrude_temp + 5` is
+set, during a paused print, or when `TEMP=<n>` is given. With nothing remembered and no usable
+target, the material prompt opens directly.
+
+The material is remembered until Klipper restarts or the filament is gone, so a failed unload can
+be repeated. "Gone" means one of:
+
+- a new swap starts (filament enters the upstream sensor),
+- filament arrives at a toolhead sensor that calls `_AUTO_LOAD_FILAMENT` while no swap is waiting
+  for it, or
+- the sensor named in `_CLIENT_VARIABLE.runout_sensor` reads empty when Unload is pressed.
+
+All three are optional; without any sensor the material is only replaced by a new choice.
+
 Every purge uses the new material's temperature. When going from a hot material to one that must
 not see that temperature (ABS to TPU, say), run a cleaning filament through first and declare it
 as the hot material.
@@ -100,13 +126,17 @@ variable_settle: 1     # Seconds added to the computed duration of AFC's load pu
 - `_FILAMENT_SWAP_LOADED` — Called by `_AUTO_LOAD_FILAMENT` after the feed; starts the purge
 - `_FILAMENT_SWAP_PROMPT_PURGE` / `_FILAMENT_SWAP_PURGE TEMP=<n>` — Purge prompt and purge
 - `_FILAMENT_SWAP_END` — Closes the prompt and ends the swap
+- `_FILAMENT_SWAP_FORGET` — Clears the remembered material
+- `_FILAMENT_UNLOAD_PROMPT` — Called by `UNLOAD_FILAMENT`; unloads at once or asks first
+- `_FILAMENT_UNLOAD_SELECT TEMP=<n>` — Closes the unload prompt and runs `UNLOAD_FILAMENT TEMP=<n>`
 - `_FILAMENT_SWAP_PROMPT_ARM` — Restarts the prompt countdown; called after every prompt
 - `_FILAMENT_SWAP_PROMPT_TIMEOUT` (delayed G-code) / `_FILAMENT_SWAP_EXPIRE` — End the swap when
   the countdown runs out
 
 ## Dependencies
 
-- `filament_management.cfg` — `PURGE_FILAMENT`, `_AUTO_LOAD_FILAMENT`, `_FILAMENT_INSERT_CATCH_UP`
+- `filament_management.cfg` — `PURGE_FILAMENT`, `UNLOAD_FILAMENT`, `_AUTO_LOAD_FILAMENT`,
+  `_FILAMENT_INSERT_CATCH_UP`
 - `gcode_features.cfg` — `[respond]`
 - `beeper.cfg` — `M300`
 - Optional: AFC
