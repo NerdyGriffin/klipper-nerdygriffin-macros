@@ -142,7 +142,9 @@ These macros are called automatically and should not be invoked directly:
 
 - `_FILAMENT_OPERATION_INIT` — Common initialization: saves gcode state, disables the motion sensor, determines extruder temperature (with idle-timeout restore), homes if needed, and starts heating
 - `_FILAMENT_OPERATION_CLEANUP` — Common cleanup: parks toolhead, re-enables the motion sensor (if it was enabled), restores gcode state, and emits a completion beep
-- `_HEAT_AND_PARK` — Parks the toolhead then waits for extruder temperature (`M109`)
+- `_HEAT_AND_PARK` — Parks the toolhead then waits for extruder temperature (`_FILAMENT_HEAT_WAIT`)
+- `_FILAMENT_HEAT_WAIT TEMP=<n>` — Sets the hotend and waits until it is within 1 °C below the
+  target or hotter. Unlike `M109`, it does not wait for an overshoot to settle
 - `_SET_MOTION_SENSOR ENABLE=0|1` — Toggles the sensor named in `_FILAMENT_SENSOR_VARS`; silently does nothing if the name is empty or the sensor does not exist. Other files call it guarded on `is defined`, so they work without this file
 
 ### Parking helpers
