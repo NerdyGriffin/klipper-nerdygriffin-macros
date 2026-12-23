@@ -10,7 +10,9 @@ KlipperScreen, Mainsail and Fluidd.
    [filament_sensors.cfg](filament_sensors.md)). `_FILAMENT_INSERT_PREPARE` homes if needed, moves
    to the purge position and, if the hotend is off, sets it to `min_extrude_temp + 5` without
    waiting. Nothing happens during a print or pause, or if the toolhead sensor already sees
-   filament.
+   filament. Without AFC the same starts when filament reaches a toolhead sensor that calls
+   `_AUTO_LOAD_FILAMENT` while the hotend is too cold to extrude, for example after an unload
+   that left the filament in the upstream sensor.
 2. The material is chosen, the filament is loaded and the old material is purged. How depends on
    whether AFC is installed.
 

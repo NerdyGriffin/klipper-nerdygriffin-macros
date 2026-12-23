@@ -158,7 +158,7 @@ These macros are called automatically and should not be invoked directly:
 
 ### Auto-load helpers
 
-- `_AUTO_LOAD_FILAMENT` — Feeds inserted filament to the nozzle when the extruder is hot; intended for a toolhead sensor's `insert_gcode`
+- `_AUTO_LOAD_FILAMENT` — Feeds inserted filament to the nozzle when the extruder is hot, or starts the [filament swap](filament_swap.md) prompt when it is cold and no print is paused; intended for a toolhead sensor's `insert_gcode`
 - `_AUTO_LOAD_FILAMENT_CHECK` — Reads the end sensor after the feed finishes and reports success or failure
 - `_AUTO_LOAD_FILAMENT_FEED` — The feed move itself, so it can follow a temperature wait
 - `_AUTO_LOAD_FILAMENT_MARK` — Restarts the 15-second debounce window
