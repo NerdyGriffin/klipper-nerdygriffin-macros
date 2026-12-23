@@ -25,8 +25,10 @@ The `rename_existing.cfg` safely overrides Klipper built-in commands by renaming
 ## M109 and M190 wait behaviour
 
 The overrides do not call the stock commands. They set the target with `M104` / `M140` and then
-wait with `TEMPERATURE_WAIT MINIMUM=<target> MAXIMUM=<target + 1>`, so the wait ends differently
-from stock Klipper:
+wait with `TEMPERATURE_WAIT MINIMUM=<target> MAXIMUM=<target + 1>`. This comes from
+[Replace M109/M190 With TEMPERATURE_WAIT](https://ellis3dp.com/Print-Tuning-Guide/articles/useful_macros/replace_m109_m190_with_temp_wait.html)
+in Ellis' Print Tuning Guide. Its purpose is to continue as soon as the temperature is reached,
+where stock Klipper waits for it to stabilise. The wait therefore ends differently from stock:
 
 | | Stock (PID heater) | These overrides |
 | --- | --- | --- |
