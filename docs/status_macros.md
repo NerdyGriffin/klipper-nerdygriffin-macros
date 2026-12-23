@@ -16,7 +16,7 @@ STATUS_PRINTING         # Blue logo, white nozzle, white chamber
 STATUS_READY            # Dim white LEDs
 STATUS_OFF              # All LEDs off
 STATUS_PARTY            # Cyan logo/chamber, white nozzle, "Party!"
-RESET_STATUS            # Auto-select PRINTING or READY based on printer state
+RESET_STATUS            # PRINTING while a print job is running or paused, else READY
 ```
 
 Status macros are automatically called by other plugin macros. These macros have no parameters.
